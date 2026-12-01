@@ -32,7 +32,11 @@ login_manager.login_view = 'login'
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
+
+# ==================================================================
 # ==================== MODELS ====================
+# ==================================================================
+
 class Category(db.Model):
     __tablename__ = 'categories'
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -141,6 +145,51 @@ with app.app_context():
             User(username='user', password='123', is_admin=False)
         ])
         db.session.commit()
+    if Category.query.count() == 0:
+        c1 = Category(name="Công nghệ thông tin", description="Sách lập trình, mạng, CSDL")
+        c2 = Category(name="Văn học", description="Tiểu thuyết, truyện ngắn")
+        c3 = Category(name="Kinh tế", description="Quản trị, tài chính, khởi nghiệp")
+        db.session.add_all([c1, c2, c3])
+        db.session.commit()
+
+        db.session.add_all([
+            Book(title="Lập trình Python từ cơ bản đến nâng cao", author="Nguyễn Văn A", price=150000, year=2024, stock=12, image="python.jpg", category_id=c1.id),
+            Book(title="Thiết kế Web với Flask & Bootstrap", author="Trần Thị B", price=120000, year=2023, stock=8, image="flask_bootstrap.jpg", category_id=c1.id),
+            Book(title="Dế Mèn Phiêu Lưu Ký", author="Tô Hoài", price=65000, year=2021, stock=15, image="de_men.jpg", category_id=c2.id),
+            Book(title="Dạy Con Làm Giàu", author="Robert Kiyosaki", price=180000, year=2022, stock=4, image="lam_giau.jpg", category_id=c3.id)
+        ])
+        db.session.commit()
+
+@app.get('/seed')
+def seed():
+    if db.session.scalar(db.select(func.count(Category.id))) > 0:
+        return "Đã có dữ liệu mẫu!"
+
+    c1 = Category(name="Công nghệ thông tin", description="Sách lập trình, mạng, CSDL")
+    c2 = Category(name="Văn học", description="Tiểu thuyết, truyện ngắn")
+    c3 = Category(name="Kinh tế", description="Quản trị, tài chính, khởi nghiệp")
+    db.session.add_all([c1, c2, c3])
+    db.session.commit()
+
+    b1 = Book(title="Lập trình Python từ cơ bản đến nâng cao", author="Nguyễn Văn A", price=150000, year=2024, image="python.jpg", category_id=c1.id)
+    b2 = Book(title="Thiết kế Web với Flask & Bootstrap", author="Trần Thị B", price=120000, year=2023, image="flask_bootstrap.jpg", category_id=c1.id)
+    b3 = Book(title="Dế Mèn Phiêu Lưu Ký", author="Tô Hoài", price=65000, year=2021, image="de_men.jpg", category_id=c2.id)
+    b4 = Book(title="Dạy Con Làm Giàu", author="Robert Kiyosaki", price=180000, year=2022, image="lam_giau.jpg", category_id=c3.id)
+    db.session.add_all([b1, b2, b3, b4])
+    db.session.commit()
+
+    return redirect(url_for('admin_dashboard'))
+
+@app.route('/create-users')
+def create_users():
+    # Kiểm tra nếu chưa có tài khoản admin thì tạo mới
+    if not User.query.filter_by(username='admin').first():
+        admin = User(username='admin', password='123', is_admin=True)
+        user = User(username='user', password='123', is_admin=False)
+        db.session.add_all([admin, user])
+        db.session.commit()
+        return "Đã tạo xong! Admin: admin / 123 | Khách hàng: user / 123"
+    return "Tài khoản mẫu đã tồn tại! (Admin: admin / 123 | Khách: user / 123)"
 
 # Helper active navbar link
 @app.context_processor
@@ -176,7 +225,10 @@ def admin_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
-# ==================== 3. DASHBOARD  ADMIN ====================
+# ==================================================================
+# ===================================== ADMIN ====================
+# ==================================================================
+
 @app.route('/admin')
 @login_required
 @admin_required
@@ -418,8 +470,6 @@ def edit_book(id=None):
         return redirect(url_for('list_books', category_id=cat_id))
     return redirect(url_for('list_books'))
 
-# MÀN HÌNH 9: QUẢN LÝ DANH MỤC
-# ==========================================
 @app.route('/admin/categories', methods=['GET', 'POST'])
 def admin_categories():
     if request.method == 'POST':
@@ -481,9 +531,6 @@ def update_category(id):
 
     return redirect(url_for('admin_categories'))
 
-# ==========================================
-# MÀN HÌNH 10: DANH SÁCH ĐƠN HÀNG
-# ==========================================
 @app.route('/admin/orders')
 def admin_orders():
     status_filter = request.args.get('status', '')
@@ -528,9 +575,6 @@ def admin_orders():
                            keyword=keyword,
                            total_filtered=len(filtered_orders))
 
-# ==========================================
-# MÀN HÌNH 11: CHI TIẾT ĐƠN HÀNG
-# ==========================================
 @app.route('/admin/orders/<int:id>', methods=['GET', 'POST'])
 def order_detail(id):
     order = Order.query.get_or_404(id)
@@ -570,41 +614,9 @@ def order_detail(id):
         
     return render_template('admin/order_detail.html', order=order)
 
-# Tạo dữ liệu mẫu nhanh nếu CSDL trống
-@app.get('/seed')
-def seed():
-    if db.session.scalar(db.select(func.count(Category.id))) > 0:
-        return "Đã có dữ liệu mẫu!"
-
-    c1 = Category(name="Công nghệ thông tin", description="Sách lập trình, mạng, CSDL")
-    c2 = Category(name="Văn học", description="Tiểu thuyết, truyện ngắn")
-    c3 = Category(name="Kinh tế", description="Quản trị, tài chính, khởi nghiệp")
-    db.session.add_all([c1, c2, c3])
-    db.session.commit()
-
-    b1 = Book(title="Lập trình Python từ cơ bản đến nâng cao", author="Nguyễn Văn A", price=150000, year=2024, image="python.jpg", category_id=c1.id)
-    b2 = Book(title="Thiết kế Web với Flask & Bootstrap", author="Trần Thị B", price=120000, year=2023, image="flask_bootstrap.jpg", category_id=c1.id)
-    b3 = Book(title="Dế Mèn Phiêu Lưu Ký", author="Tô Hoài", price=65000, year=2021, image="de_men.jpg", category_id=c2.id)
-    b4 = Book(title="Dạy Con Làm Giàu", author="Robert Kiyosaki", price=180000, year=2022, image="lam_giau.jpg", category_id=c3.id)
-    db.session.add_all([b1, b2, b3, b4])
-    db.session.commit()
-
-    return redirect(url_for('admin_dashboard'))
-
-@app.route('/create-users')
-def create_users():
-    # Kiểm tra nếu chưa có tài khoản admin thì tạo mới
-    if not User.query.filter_by(username='admin').first():
-        admin = User(username='admin', password='123', is_admin=True)
-        user = User(username='user', password='123', is_admin=False)
-        db.session.add_all([admin, user])
-        db.session.commit()
-        return "Đã tạo xong! Admin: admin / 123 | Khách hàng: user / 123"
-    return "Tài khoản mẫu đã tồn tại! (Admin: admin / 123 | Khách: user / 123)"
-
-# ==================== 4. STORE & GIỎ HÀNG ====================
-from flask import render_template, session, redirect, url_for, request, flash
-from flask_wtf.csrf import CSRFProtect 
+# ==================================================================
+# =============================== USer =============================
+# ==================================================================
 
 csrf = CSRFProtect(app)
 
@@ -808,6 +820,8 @@ def checkout():
 def order_success(order_id):
     order = Order.query.get_or_404(order_id)
     return render_template('order_success.html', order=order)
+
+# ================================== LOGIN / LOGOUT =========================
 
 @app.route('/')
 @app.route('/login', methods=['GET', 'POST'])

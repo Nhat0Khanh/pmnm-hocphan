@@ -51,6 +51,28 @@
                 {% for b in pagination.items %}
                 <tr>
                     <td>
+                        <div class="d-flex align-items-center gap-3">
+                            {% if b.image %}
+                                <img src="{{ url_for('static', filename='img/' + b.image) }}" alt="{{ b.title }}"
+                                    class="rounded border" style="width: 40px; height: 48px; object-fit: cover; flex-shrink: 0;"
+                                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('d-none');">
+                                <div class="bg-light border rounded d-flex align-items-center justify-content-center text-muted d-none"
+                                    style="width: 40px; height: 48px; flex-shrink: 0;">
+                                    <i class="bi bi-book small"></i>
+                                </div>
+                            {% else %}
+                                <div class="bg-light border rounded d-flex align-items-center justify-content-center text-muted"
+                                    style="width: 40px; height: 48px; flex-shrink: 0;">
+                                    <i class="bi bi-book small"></i>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <div class="fw-bold">{{ b.title }}</div>
+                                <small class="text-muted">{{ b.author }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
                         <div class="fw-bold">{{ b.title }}</div>
                         <small class="text-muted">{{ b.author }}</small>
                     </td>

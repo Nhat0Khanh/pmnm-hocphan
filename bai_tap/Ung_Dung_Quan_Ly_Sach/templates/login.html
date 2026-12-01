@@ -1,0 +1,40 @@
+{% extends "base.html" %} 
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm border-0 rounded-3 mt-4">
+                <div class="card-body p-5">
+                    <h3 class="text-center mb-4 fw-bold">Đăng Nhập</h3>
+                    
+
+                    <!-- Form Đăng Nhập -->
+                    <form action="/login" method="POST">
+                        <!-- Bắt buộc phải có token này để tránh lỗi CSRF như bạn từng gặp -->
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        
+                        <div class="mb-3">
+                            <label for="username" class="form-label text-muted">Tên đăng nhập</label>
+                            <input type="text" class="form-control" id="username" name="username" required placeholder="Nhập username...">
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="password" class="form-label text-muted">Mật khẩu</label>
+                            <input type="password" class="form-control" id="password" name="password" required placeholder="Nhập mật khẩu...">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+                        </button>
+                    </form>
+                    
+                    <div class="text-center mt-4">
+                        <!-- <p class="text-muted small">Chưa có tài khoản? <a href="/register" class="text-decoration-none">Đăng ký ngay</a></p> -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

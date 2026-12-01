@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/store" class="text-decoration-none">Sách</a></li>
+        <li class="breadcrumb-item"><a href="/store?category_id={{ book.category_id }}" class="text-decoration-none">{{ book.category.name }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ book.title }}</li>
+    </ol>
+</nav>
+
+<div class="card shadow-sm border-0">
+    <div class="row g-0">
+        <div class="col-md-4">
+        <!-- Cột ảnh bìa -->
+        {% if book.image %}
+                <img src="{{ url_for('static', filename='img/' + book.image) }}" alt="{{ book.title }}" class="img-fluid rounded-start" style="width: 100%; height: 100%; object-fit: cover; min-height: 250px;">
+            {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center" style="width: 100%; height: 250px;">
+                    <span class="text-muted fs-4">Ảnh bìa</span>
+                </div>
+            {% endif %}
+        </div>
+        <!-- Cột thông tin sách -->
+        <div class="col-md-8 p-4">
+            <h3 class="fw-bold">{{ book.title }}</h3>
+            <p class="text-muted mb-2">Tác giả: {{ book.author }} - NXB: {{ book.publisher or 'N/A' }}, {{ book.year or 'N/A' }}</p>
+            <h4 class="text-danger fw-bold mb-3">{{ "{:,.0f}".format(book.price) }} đ</h4>
+            
+            <p class="mb-1">Danh mục: <a href="/store?category_id={{ book.category_id }}" class="text-decoration-none">{{ book.category.name }}</a></p>
+            <p class="text-success mb-4"><i class="bi bi-circle-fill small me-1"></i> Còn {{ book.stock }} cuốn</p>
+            
+            <hr>
+            
+            <!-- Phần nhập số lượng & Nút thêm giỏ hàng -->
+            <form action="/cart/add/{{ book.id }}" method="POST" style="max-width: 400px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <input type="hidden" name="next" value="{{ request.full_path }}">
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted">Số lượng</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <!-- Cụm nút +/- -->
+                        <div class="input-group" style="width: 130px;">
+                            <button class="btn btn-outline-secondary" type="button" onclick="changeQty(-1)"><i class="bi bi-dash"></i></button>
+                            <input type="number" id="qtyInput" name="quantity" class="form-control text-center" value="1" min="1" max="{{ max_addable }}" readonly>
+                            <button class="btn btn-outline-secondary" type="button" onclick="changeQty(1)"><i class="bi bi-plus"></i></button>
+                        </div>
+                        
+                        <!-- Chú thích số lượng tối đa -->
+                        <small class="text-muted">
+                            tối đa {{ max_addable }} 
+                            {% if in_cart_qty > 0 %}(đã có {{ in_cart_qty }} trong giỏ){% endif %}
+                        </small>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" {% if max_addable < 1 %}disabled{% endif %}>
+                    <i class="bi bi-cart-plus me-1"></i> Thêm vào giỏ hàng
+                </button>
+            </form>
+            
+        </div>
+    </div>
+</div>
+
+<!-- Script xử lý tăng giảm số lượng -->
+<script>
+function changeQty(amount) {
+    const input = document.getElementById('qtyInput');
+    let current = parseInt(input.value);
+    let max = parseInt(input.max);
+    
+    let newVal = current + amount;
+    // Kiểm tra không vượt quá giới hạn 1 -> max_addable
+    if (newVal >= 1 && newVal <= max) {
+        input.value = newVal;
+    }
+}
+</script>
+{% endblock %}

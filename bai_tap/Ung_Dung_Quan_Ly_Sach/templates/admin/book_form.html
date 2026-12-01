@@ -1,0 +1,84 @@
+{% extends "admin/base_admin.html" %}
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+    <a href="/admin/books" class="text-decoration-none text-muted me-2"><i class="bi bi-arrow-left"></i> Sách</a> 
+    <h4 class="fw-bold m-0 text-secondary"> / {% if book.id %}Sửa sách: {{ book.title }}{% else %}Thêm sách mới{% endif %}</h4>
+</div>
+
+<div class="card shadow-sm border">
+    <div class="card-body p-4">
+        <!-- Bắt buộc phải có enctype="multipart/form-data" để upload ảnh -->
+        <form method="POST" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+            
+            <div class="row">
+                <!-- Cột thông tin form -->
+                <div class="col-md-8">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên sách *</label>
+                        {{ form.title(class="form-control") }}
+                        {% for error in form.title.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tác giả *</label>
+                        {{ form.author(class="form-control") }}
+                        {% for error in form.author.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Danh mục *</label>
+                            {{ form.category_id(class="form-select") }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Năm xuất bản</label>
+                            {{ form.year(class="form-control") }}
+                            {% for error in form.year.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Giá (đồng) *</label>
+                            {{ form.price(class="form-control") }}
+                            {% for error in form.price.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Tồn kho *</label>
+                            {{ form.stock(class="form-control") }}
+                            {% for error in form.stock.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Mô tả</label>
+                        {{ form.description(class="form-control", rows="3") }}
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary px-4 fw-bold">Lưu</button>
+                    <a href="/admin/books" class="btn btn-outline-secondary px-4 ms-2">Huỷ</a>
+                </div>
+                
+                <!-- Cột Upload Ảnh -->
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Ảnh bìa</label>
+                    <div class="card bg-light text-center p-2 mb-2" style="height: 250px; border-style: dashed;">
+                        {% if book.image %}
+                            <img src="{{ url_for('static', filename='img/' + book.image) }}" style="max-height: 100%; object-fit: contain;">
+                        {% else %}
+                            <div class="d-flex align-items-center justify-content-center h-100 text-muted">
+                                Ảnh hiện tại
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    {{ form.image(class="form-control form-control-sm mb-1") }}
+                    <small class="text-muted d-block">JPG, PNG, WEBP - tối đa 2 MB<br>Không chọn sẽ giữ ảnh cũ</small>
+                    {% for error in form.image.errors %}<small class="text-danger">{{ error }}</small>{% endfor %}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

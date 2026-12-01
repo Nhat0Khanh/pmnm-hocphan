@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <!-- Form thông tin khách hàng bằng Flask-WTF -->
+    <div class="col-md-7">
+        <div class="card shadow-sm border mb-4">
+            <div class="card-header bg-primary text-white fw-bold">
+                <i class="bi bi-person-lines-fill me-1"></i> Thông tin khách hàng
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('checkout') }}" method="POST">
+                    <!-- Dòng này cực kỳ quan trọng để bảo mật và không bị lỗi CSRF -->
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Họ tên *</label>
+                        {{ form.name(class="form-control", placeholder="Nguyễn Văn A") }}
+                        {% for error in form.name.errors %}
+                            <span class="text-danger text-sm">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Số điện thoại *</label>
+                            {{ form.phone(class="form-control", placeholder="Ví dụ: 09123...") }}
+                            {% if form.phone.errors %}
+                                <span class="text-danger text-sm">Số điện thoại gồm 10 chữ số.</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Email</label>
+                            {{ form.email(class="form-control", placeholder="ban@example.com") }}
+                            {% for error in form.email.errors %}
+                                <span class="text-danger text-sm">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Địa chỉ giao hàng *</label>
+                        {{ form.address(class="form-control", rows="3", placeholder="12 Lê Lợi, phường Thuận Hoá, Huế") }}
+                        {% for error in form.address.errors %}
+                            <span class="text-danger text-sm">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Ghi chú</label>
+                        {{ form.note(class="form-control", rows="2") }}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        {{ form.submit(class="btn btn-primary px-4 py-2 fw-bold") }}
+                        <a href="{{ url_for('cart') }}" class="text-decoration-none">← Quay lại giỏ hàng</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tóm tắt đơn hàng -->
+    <div class="col-md-5">
+        <div class="card shadow-sm border">
+            <div class="card-header bg-light fw-bold">
+                Đơn hàng của bạn
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    <!-- Sửa lỗi biến giỏ hàng ở đây -->
+                    {% for item in cart_items %}
+                    <li class="list-group-item d-flex justify-content-between lh-sm py-3">
+                        <div class="text-secondary">
+                            {{ item.book.title }} x {{ item.quantity }}
+                        </div>
+                        <span class="text-secondary">{{ "{:,.0f}".format(item.book.price * item.quantity) }} đ</span>
+                    </li>
+                    {% endfor %}
+                    
+                    <li class="list-group-item d-flex justify-content-between py-3 bg-light mt-2 border-top">
+                        <span class="text-muted">Tạm tính</span>
+                        <span class="text-muted">{{ "{:,.0f}".format(tamtinh) }} đ</span>
+                    </li>
+                    
+                    <!-- Xử lý hiển thị phí giao hàng -->
+                    <li class="list-group-item d-flex justify-content-between py-2 bg-light border-0">
+                        <span class="text-muted">Phí giao hàng</span>
+                        {% if phi_giao_hang == 0 %}
+                            <span class="text-success">Miễn phí</span>
+                        {% else %}
+                            <span class="text-muted">{{ "{:,.0f}".format(phi_giao_hang) }} đ</span>
+                        {% endif %}
+                    </li>
+                    <li class="list-group-item px-3 py-1 border-0 bg-light">
+                         <small class="text-muted fst-italic" style="font-size: 0.8rem;">Miễn phí khi tạm tính từ 200.000 đ</small>
+                    </li>
+                    
+                    <li class="list-group-item d-flex justify-content-between bg-light py-4 border-top">
+                        <span class="fw-bold">Tổng thanh toán</span>
+                        <strong class="text-danger fs-5">{{ "{:,.0f}".format(tong_thanh_toan) }} đ</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Đơn hàng #{{ order.id }} - Nhà sách Sông Hương{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+                    <h3 class="fw-bold mt-2">Đặt hàng thành công!</h3>
+                    <p class="text-muted mb-1">Mã đơn hàng của bạn là <strong class="text-dark">#{{ order.id }}</strong></p>
+                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">{{ order.status }}</span>
+                </div>
+
+                <hr>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-uppercase text-muted small">Thông tin người nhận</h6>
+                        <p class="mb-1"><strong>Họ tên:</strong> {{ order.customer_name }}</p>
+                        <p class="mb-1"><strong>Điện thoại:</strong> {{ order.phone }}</p>
+                        {% if order.email %}
+                            <p class="mb-1"><strong>Email:</strong> {{ order.email }}</p>
+                        {% endif %}
+                        <p class="mb-1"><strong>Địa chỉ:</strong> {{ order.address }}</p>
+                        {% if order.note %}
+                            <p class="mb-0"><strong>Ghi chú:</strong> {{ order.note }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                        <h6 class="fw-bold text-uppercase text-muted small">Thời gian đặt</h6>
+                        <p class="mb-0">{{ order.created_at.strftime('%d/%m/%Y %H:%M') if order.created_at else '' }}</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive mb-3">
+                    <table class="table table-bordered align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Sách</th>
+                                <th class="text-center">SL</th>
+                                <th class="text-end">Đơn giá</th>
+                                <th class="text-end">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.details %}
+                            <tr>
+                                <td>{{ item.book.title }}</td>
+                                <td class="text-center">{{ item.quantity }}</td>
+                                <td class="text-end">{{ "{:,.0f}".format(item.price).replace(',', '.') }} đ</td>
+                                <td class="text-end fw-medium">{{ "{:,.0f}".format(item.price * item.quantity).replace(',', '.') }} đ</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">Tổng thanh toán (đã gồm phí vận chuyển):</td>
+                                <td class="text-end fw-bold text-danger fs-5">{{ "{:,.0f}".format(order.total_amount).replace(',', '.') }} đ</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('store') }}" class="btn btn-primary px-4">
+                        <i class="bi bi-arrow-left me-1"></i> Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

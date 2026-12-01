@@ -577,7 +577,7 @@ def admin_orders():
 
 @app.route('/admin/orders/<int:id>', methods=['GET', 'POST'])
 def order_detail(id):
-    order = Order.query.get_or_404(id)
+    order = db.get_or_404(Order, id)
     
     if request.method == 'POST':
         new_status = request.form.get('status')
